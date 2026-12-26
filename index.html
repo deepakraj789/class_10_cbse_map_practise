@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101116">
+  <meta name="description" content="Class 10 Social Science map practice.">
+  <title>SST Map Practice</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell" id="appShell">
+    <!-- Chapter home -->
+    <section class="home-view" id="homeView" aria-labelledby="homeTitle">
+      <header class="home-header">
+        <div class="brand-mark" aria-hidden="true">SST</div>
+        <div class="home-heading">
+          <p class="eyebrow">CLASS 10 · SOCIAL SCIENCE</p>
+          <h1 id="homeTitle">Map practice</h1>
+        </div>
+      </header>
+
+      <div class="chapter-list" aria-label="Chapters">
+        <button class="chapter-tile" id="openChapterButton" type="button">
+          <span class="chapter-number" aria-hidden="true">01</span>
+          <span class="chapter-tile-copy">
+            <span class="chapter-name">Nationalism in India</span>
+            <span class="chapter-meta">History</span>
+          </span>
+          <svg class="tile-arrow" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12h14M13 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Chapter view -->
+    <section class="chapter-view" id="chapterView" aria-label="Nationalism in India map practice" hidden>
+      <header class="chapter-topbar">
+        <button class="back-button" id="backButton" type="button" aria-label="Back to chapters">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h11" /></svg>
+        </button>
+        <div class="chapter-heading">
+          <p class="eyebrow">CLASS 10 · HISTORY</p>
+          <h1>Nationalism in India</h1>
+        </div>
+        <span class="progress" id="questionProgress">01 <i>/</i> 08</span>
+        <button class="immersive-button" id="immersiveButton" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5" /></svg>
+          <span id="immersiveButtonLabel">Immersive</span>
+        </button>
+      </header>
+
+      <section class="practice-layout" aria-label="Map practice">
+        <section class="question-panel" aria-live="polite">
+          <p class="question-label" id="questionLabel">LOCATE THIS PLACE</p>
+          <h2 id="questionTitle">Kheda</h2>
+          <p class="feedback" id="feedback" role="status" aria-live="polite">Select a point on the map.</p>
+          <button class="confirm-button" id="confirmButton" type="button" hidden>Confirm answer</button>
+          <button class="next-button" id="nextButton" type="button" hidden>Next <span aria-hidden="true">→</span></button>
+        </section>
+
+        <section class="map-column" aria-label="Interactive map of India">
+          <div class="map-viewport" id="mapViewport">
+            <div class="map-world" id="mapWorld">
+              <img class="india-map" src="assets/india-state-boundary.svg" alt="India state boundary map" draggable="false">
+              <div class="map-points" id="mapPoints"></div>
+            </div>
+            <div class="map-hint" aria-hidden="true">Drag · Scroll or pinch to zoom</div>
+          </div>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <audio id="correctAudio" src="assets/correct.mp3" preload="auto"></audio>
+  <audio id="wrongAudio" src="assets/wrong.mp3" preload="auto"></audio>
+  <script src="locations.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
