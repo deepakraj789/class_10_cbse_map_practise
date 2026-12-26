@@ -18,10 +18,34 @@ const CHAPTERS = {
     places: window.DAM_PLACES
   },
   minerals: {
-    title: 'Minerals',
+    title: 'Minerals · Iron Ore Mines',
     eyebrow: 'CLASS 10 · GEOGRAPHY · MINERALS AND ENERGY RESOURCES',
     questionLabel: 'IDENTIFY THIS IRON ORE MINE',
     places: window.IRON_ORE_MINE_PLACES
+  },
+  'coal-mines': {
+    title: 'Coal Mines',
+    eyebrow: 'CLASS 10 · GEOGRAPHY · MINERALS AND ENERGY RESOURCES',
+    questionLabel: 'IDENTIFY THIS COAL MINE',
+    places: window.COAL_MINE_PLACES
+  },
+  'oil-fields': {
+    title: 'Oil Fields',
+    eyebrow: 'CLASS 10 · GEOGRAPHY · MINERALS AND ENERGY RESOURCES',
+    questionLabel: 'IDENTIFY THIS OIL FIELD',
+    places: window.OIL_FIELD_PLACES
+  },
+  thermal: {
+    title: 'Power Plants · Thermal',
+    eyebrow: 'CLASS 10 · GEOGRAPHY · POWER PLANTS',
+    questionLabel: 'LOCATE THIS THERMAL POWER PLANT',
+    places: window.THERMAL_POWER_PLANT_PLACES
+  },
+  nuclear: {
+    title: 'Power Plants · Nuclear',
+    eyebrow: 'CLASS 10 · GEOGRAPHY · POWER PLANTS',
+    questionLabel: 'LOCATE THIS NUCLEAR POWER PLANT',
+    places: window.NUCLEAR_POWER_PLANT_PLACES
   }
 };
 
