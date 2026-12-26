@@ -1,9 +1,42 @@
 'use strict';
 
-// Location data lives separately in locations.js so map coordinates are easy to edit.
-const PLACES = window.MAP_PLACES;
-if (!Array.isArray(PLACES) || PLACES.length !== 8) {
-  throw new Error('locations.js must define exactly eight map places.');
+/*
+ * Shared quiz engine for each chapter. Chapter data and map coordinates live
+ * in js/data/; edit those files rather than this one.
+ */
+const CHAPTERS = {
+  nationalism: {
+    title: 'Nationalism in India',
+    eyebrow: 'CLASS 10 · HISTORY',
+    questionLabel: 'LOCATE THIS PLACE',
+    places: window.NATIONALISM_PLACES
+  },
+  dams: {
+    title: 'Dams',
+    eyebrow: 'CLASS 10 · GEOGRAPHY · WATER RESOURCES',
+    questionLabel: 'LOCATE THIS DAM',
+    places: window.DAM_PLACES
+  },
+  minerals: {
+    title: 'Minerals',
+    eyebrow: 'CLASS 10 · GEOGRAPHY · MINERALS AND ENERGY RESOURCES',
+    questionLabel: 'IDENTIFY THIS IRON ORE MINE',
+    places: window.IRON_ORE_MINE_PLACES
+  }
+};
+
+for (const [key, chapter] of Object.entries(CHAPTERS)) {
+  if (!Array.isArray(chapter.places) || chapter.places.length === 0) {
+    throw new Error(`${key} data file must define at least one map place.`);
+  }
+  for (const place of chapter.places) {
+    if (!place.id || !place.name || !Number.isFinite(place.x) || !Number.isFinite(place.y)) {
+      throw new Error(`Invalid map point in chapter: ${key}`);
+    }
+    if (place.x < 0 || place.x > 100 || place.y < 0 || place.y > 100) {
+      throw new Error(`Map point coordinates must be percentages between 0 and 100: ${place.id}`);
+    }
+  }
 }
 
 const state = {
@@ -16,6 +49,10 @@ const state = {
 };
 
 const $ = (selector) => document.querySelector(selector);
+const homeView = $('#homeView');
+const chapterView = $('#chapterView');
+const chapterEyebrow = $('#chapterEyebrow');
+const chapterTitle = $('#chapterTitle');
 const mapViewport = $('#mapViewport');
 const mapWorld = $('#mapWorld');
 const mapPoints = $('#mapPoints');
@@ -27,6 +64,13 @@ const confirmButton = $('#confirmButton');
 const nextButton = $('#nextButton');
 const correctAudio = $('#correctAudio');
 const wrongAudio = $('#wrongAudio');
+const backButton = $('#backButton');
+const immersiveButton = $('#immersiveButton');
+const immersiveButtonLabel = $('#immersiveButtonLabel');
+
+let activeChapter = null;
+let activePlaces = [];
+let lastOpenedTile = null;
 
 const view = { scale: 1, x: 0, y: 0 };
 const pointers = new Map();
@@ -43,13 +87,13 @@ function shuffled(items) {
 }
 
 function currentPlace() {
-  return PLACES.find((place) => place.id === state.order[state.index]);
+  return activePlaces.find((place) => place.id === state.order[state.index]);
 }
 
 function renderPoints() {
   mapPoints.replaceChildren();
 
-  PLACES.forEach((place, index) => {
+  activePlaces.forEach((place, index) => {
     const point = document.createElement('button');
     point.type = 'button';
     point.className = 'map-point';
@@ -68,11 +112,12 @@ function renderPoints() {
 }
 
 function renderQuestion() {
+  const total = activePlaces.length;
   if (state.complete) {
     questionLabel.textContent = 'ROUND COMPLETE';
-    questionProgress.innerHTML = '08 <i>/</i> 08';
+    questionProgress.innerHTML = `${String(total).padStart(2, '0')} <i>/</i> ${String(total).padStart(2, '0')}`;
     questionTitle.textContent = 'Well done';
-    feedback.textContent = `${state.correctCount} of 8 correct.`;
+    feedback.textContent = `${state.correctCount} of ${total} correct.`;
     feedback.className = 'feedback good';
     confirmButton.hidden = true;
     nextButton.hidden = false;
@@ -81,8 +126,8 @@ function renderQuestion() {
   }
 
   const place = currentPlace();
-  questionLabel.textContent = 'LOCATE THIS PLACE';
-  questionProgress.innerHTML = `${String(state.index + 1).padStart(2, '0')} <i>/</i> 08`;
+  questionLabel.textContent = activeChapter.questionLabel;
+  questionProgress.innerHTML = `${String(state.index + 1).padStart(2, '0')} <i>/</i> ${String(total).padStart(2, '0')}`;
   questionTitle.textContent = place.name;
   feedback.textContent = 'Select a point, then confirm your answer.';
   feedback.className = 'feedback';
@@ -107,7 +152,7 @@ function showSelectedMarker(placeId) {
   point.classList.add('selected');
   const marker = document.createElement('img');
   marker.className = 'selection-image';
-  marker.src = 'assets/select_item.png';
+  marker.src = 'assets/images/select_item.png';
   marker.alt = '';
   marker.setAttribute('aria-hidden', 'true');
   marker.draggable = false;
@@ -130,8 +175,7 @@ function playFeedbackSound(isCorrect) {
   const audio = isCorrect ? correctAudio : wrongAudio;
   if (!audio) return;
 
-  // play() is called directly from the Confirm button action, which satisfies
-  // mobile and desktop browser user-gesture audio policies.
+  // play() is triggered directly by the Confirm button gesture.
   try {
     audio.pause();
     audio.currentTime = 0;
@@ -156,7 +200,7 @@ function confirmAnswer() {
 
   mapPoints.querySelectorAll('.map-point').forEach((point) => {
     point.disabled = true;
-    const place = PLACES.find((item) => item.id === point.dataset.placeId);
+    const place = activePlaces.find((item) => item.id === point.dataset.placeId);
     if (place) {
       point.setAttribute('aria-label', `${place.name}${place.id === state.selectedId ? ', your answer' : ''}`);
     }
@@ -197,7 +241,7 @@ function nextQuestion() {
 }
 
 function startRound() {
-  state.order = shuffled(PLACES.map((place) => place.id));
+  state.order = shuffled(activePlaces.map((place) => place.id));
   state.index = 0;
   state.correctCount = 0;
   state.answered = false;
@@ -330,15 +374,14 @@ function findNearestPoint(clientX, clientY) {
     const rect = point.getBoundingClientRect();
     const centerX = rect.left + rect.width / 2;
     const centerY = rect.top + rect.height / 2;
-    const distance = Math.hypot(clientX - centerX, clientY - centerY);
-    if (distance < nearestDistance) {
-      nearestDistance = distance;
-      nearest = PLACES.find((place) => place.id === point.dataset.placeId);
+    const pointDistance = Math.hypot(clientX - centerX, clientY - centerY);
+    if (pointDistance < nearestDistance) {
+      nearestDistance = pointDistance;
+      nearest = activePlaces.find((place) => place.id === point.dataset.placeId);
     }
   });
 
-  // The 28px screen-space limit avoids selecting a point when the map itself
-  // was tapped, while still keeping the small dots comfortable to tap.
+  // The screen-space limit keeps empty map taps from selecting a point.
   return nearestDistance <= 28 ? nearest : null;
 }
 
@@ -382,12 +425,6 @@ mapViewport.addEventListener('dblclick', (event) => {
   zoomAt(event.clientX, event.clientY, 1.5);
 });
 window.addEventListener('resize', paintView);
-const homeView = $('#homeView');
-const chapterView = $('#chapterView');
-const openChapterButton = $('#openChapterButton');
-const backButton = $('#backButton');
-const immersiveButton = $('#immersiveButton');
-const immersiveButtonLabel = $('#immersiveButtonLabel');
 
 function updateImmersiveButton() {
   const active = chapterView.classList.contains('immersive');
@@ -395,9 +432,19 @@ function updateImmersiveButton() {
   immersiveButtonLabel.textContent = active ? 'Exit immersive' : 'Immersive';
 }
 
-function enterChapter() {
+function enterChapter(chapterKey, tile) {
+  const chapter = CHAPTERS[chapterKey];
+  if (!chapter) return;
+
+  activeChapter = chapter;
+  activePlaces = chapter.places;
+  lastOpenedTile = tile;
+  chapterTitle.textContent = chapter.title;
+  chapterEyebrow.textContent = chapter.eyebrow;
+  chapterView.setAttribute('aria-label', `${chapter.title} map practice`);
   homeView.hidden = true;
   chapterView.hidden = false;
+  startRound();
   requestAnimationFrame(() => {
     paintView();
     window.dispatchEvent(new Event('resize'));
@@ -419,13 +466,10 @@ function toggleImmersive() {
     return;
   }
 
-  // The CSS fallback still fills the screen on browsers without Fullscreen API.
   chapterView.classList.add('immersive');
   updateImmersiveButton();
   requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
 
-  // Ask the browser to hide its navigation UI where supported.
-  // This must be called directly from the user's click/tap gesture.
   if (typeof chapterView.requestFullscreen === 'function') {
     try {
       const fullscreenRequest = chapterView.requestFullscreen({ navigationUI: 'hide' });
@@ -444,10 +488,12 @@ function returnToChapters() {
   exitImmersive();
   chapterView.hidden = true;
   homeView.hidden = false;
-  requestAnimationFrame(() => openChapterButton.focus());
+  requestAnimationFrame(() => lastOpenedTile?.focus());
 }
 
-openChapterButton.addEventListener('click', enterChapter);
+document.querySelectorAll('.chapter-tile[data-chapter]').forEach((tile) => {
+  tile.addEventListener('click', () => enterChapter(tile.dataset.chapter, tile));
+});
 backButton.addEventListener('click', returnToChapters);
 immersiveButton.addEventListener('click', toggleImmersive);
 
@@ -470,4 +516,3 @@ window.addEventListener('keydown', (event) => {
 confirmButton.addEventListener('click', confirmAnswer);
 nextButton.addEventListener('click', nextQuestion);
 updateImmersiveButton();
-startRound();

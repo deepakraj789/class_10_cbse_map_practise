@@ -1,69 +1,87 @@
-# Nationalism in India · Map Practice
+# Class 10 SST Map Practice
 
-A simple, dark, framework-free HTML/CSS/JavaScript map quiz for the Class 10 History map-work list.
+A simple, dark-themed, responsive map quiz built with plain HTML, CSS and JavaScript. No framework or build step is required.
+
+## Project structure
+
+```text
+sst-map-practice/
+├── index.html
+├── README.md
+├── css/
+│   └── styles.css
+├── js/
+│   ├── app.js
+│   └── data/
+│       ├── nationalism-in-india.js
+│       ├── dams.js
+│       └── iron-ore-mines.js
+└── assets/
+    ├── maps/
+    │   └── india-state-boundary.svg
+    ├── images/
+    │   └── select_item.png
+    └── audio/
+        ├── correct.mp3       # add your file
+        ├── wrong.mp3         # add your file
+        └── README.md
+```
 
 ## Run locally on Fedora
 
-From this folder, run:
+Open a terminal in this folder and run:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Open <http://localhost:8000>.
+Then open <http://localhost:8000>.
 
-## Edit the map points in VS Code
+## Chapters
 
-Open **`locations.js`**. This is the only file you need to edit to move a point. The quiz logic is kept separately in `app.js`.
+1. **Nationalism in India** – Congress sessions, Satyagraha locations, Jallianwala Bagh and Dandi March.
+2. **Dams** – eight dams from the Water Resources map-work list.
+3. **Minerals** – Iron Ore Mines (identification only): Mayurbhanj, Durg, Bailadila, Bellary and Kudremukh.
 
-Each place has two editable coordinates:
+All chapters use the same practice interface: all locations are plotted together, select one point, press **Confirm answer**, and receive one scored attempt.
+
+## Edit map coordinates in VS Code
+
+Each chapter has its own data file in `js/data/`. Edit only the `x` and `y` values to move a point. For example, in `js/data/iron-ore-mines.js`:
 
 ```js
 {
-  id: 'nagpur',
-  name: 'Nagpur',
-  location: 'Nagpur, Maharashtra',
-  detail: '1920 Congress session',
-  x: 37.22, // move left/right
-  y: 49.17  // move up/down
+  id: 'mayurbhanj',
+  name: 'Mayurbhanj',
+  location: 'Gorumahisani iron-ore belt, Odisha',
+  detail: 'Iron ore mine area',
+  x: 61.35, // left/right position as percentage
+  y: 47.94  // up/down position as percentage
 }
 ```
 
-- `x` is a percentage from the **left edge of the complete SVG image**. Increase it to move right; decrease it to move left.
-- `y` is a percentage from the **top edge of the complete SVG image**. Increase it to move down; decrease it to move up.
-- The map is `assets/india-state-boundary.svg` and its SVG viewBox is `595.5024 × 842.25827`.
-- Do not add `displayX` or `displayY`: each dot is drawn at its actual stored coordinate. Closely spaced locations may need zooming to select separately.
+- `x: 0` is the far left and `x: 100` is the far right of the full SVG page.
+- `y: 0` is the top and `y: 100` is the bottom of the full SVG page.
+- Increase `x` to move a point east/right; decrease it to move west/left.
+- Increase `y` to move south/down; decrease it to move north/up.
+- Keep both values between `0` and `100`.
 
-Save `locations.js` and refresh the browser to see your changes.
+The mine positions are approximate map placements for the named mine regions. The Durg point represents the Dalli-Rajhara iron-ore area; Mayurbhanj represents the Gorumahisani belt; Bellary represents the Ballari mine region. Fine-tune a point visually if your classroom map edition uses a different placement.
 
-## Project files
+## Quiz behaviour
 
-- `index.html` – page structure
-- `styles.css` – dark theme, map and marker appearance
-- `locations.js` – **editable map coordinates and place names**
-- `app.js` – quiz flow, one-confirmed-attempt answer logic, feedback sounds, score, pan and zoom
-- `assets/india-state-boundary.svg` – supplied India map
-- `assets/select_item.png` – supplied selection marker; it overlays the selected point while leaving the central map dot visible through its transparent centre
+- All points for the active chapter appear together.
+- Select a point, then press **Confirm answer**.
+- Each question allows one confirmed attempt. Once confirmed, the map locks until **Next**.
+- `assets/audio/correct.mp3` plays for a correct answer; `assets/audio/wrong.mp3` plays for an incorrect answer.
+- Put your MP3s in `assets/audio/` using those exact filenames. They were not included in the source project copy used for this update.
+- The selected point uses `assets/images/select_item.png`.
+- Drag to pan; wheel/trackpad or pinch to zoom; double-click to zoom in; press `0` or `Escape` to reset the map.
+- Immersive mode is available on desktop and mobile browsers (full browser fullscreen support varies).
 
-## Map controls
+## Main files
 
-- Click/tap near a dot to select the nearest location.
-- After selecting, tap **Confirm answer** to submit it. You may change the highlighted point before confirming.
-- Each question allows exactly one confirmed answer. After confirmation, all map points lock until you move to the next question.
-- On a correct answer, `assets/correct.mp3` plays. On an incorrect answer, `assets/wrong.mp3` plays.
-- Keep your two sound files at these exact paths and names: `assets/correct.mp3` and `assets/wrong.mp3`. They are loaded by the page and play on the Confirm button tap.
-- Drag to pan the map.
-- Mouse wheel or trackpad scroll to zoom.
-- Pinch to zoom on touch screens.
-- Double-click to zoom in.
-- Press `0` or `Escape` to reset the map view.
-
-The locations are study-map placements. Always compare them with the map in your prescribed textbook and adjust `locations.js` if your printed map uses a slightly different layout.
-
-## Chapter navigation and immersive mode
-
-- The home screen shows a clickable **Nationalism in India** chapter tile.
-- Select the tile to open the chapter's map practice screen.
-- Use the back arrow to return to the chapter list.
-- Select **Immersive** to expand the chapter to the full display. On browsers that support the Fullscreen API, the app also requests fullscreen with hidden browser navigation UI. If the browser does not allow that (some mobile browsers restrict page fullscreen), the app still switches to its clean in-page immersive layout.
-- Press **Escape** or tap **Exit immersive** to leave immersive mode. On phones, use the same button.
+- `index.html` – chapter tiles and shared practice screen.
+- `css/styles.css` – theme, responsive layout, map marker and immersive styles.
+- `js/app.js` – shared quiz engine, audio feedback, pan/zoom and fullscreen behaviour.
+- `js/data/*.js` – chapter content and editable map coordinates.

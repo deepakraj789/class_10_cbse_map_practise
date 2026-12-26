@@ -4,13 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101116">
-  <meta name="description" content="Class 10 Social Science map practice.">
+  <meta name="description" content="Class 10 Social Science interactive map practice.">
   <title>SST Map Practice</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/data/nationalism-in-india.js" defer></script>
+  <script src="js/data/dams.js" defer></script>
+  <script src="js/data/iron-ore-mines.js" defer></script>
+  <script src="js/app.js" defer></script>
 </head>
 <body>
   <main class="app-shell" id="appShell">
-    <!-- Chapter home -->
+    <!-- Chapter picker -->
     <section class="home-view" id="homeView" aria-labelledby="homeTitle">
       <header class="home-header">
         <div class="brand-mark" aria-hidden="true">SST</div>
@@ -21,28 +25,44 @@
       </header>
 
       <div class="chapter-list" aria-label="Chapters">
-        <button class="chapter-tile" id="openChapterButton" type="button">
+        <button class="chapter-tile" type="button" data-chapter="nationalism">
           <span class="chapter-number" aria-hidden="true">01</span>
           <span class="chapter-tile-copy">
             <span class="chapter-name">Nationalism in India</span>
             <span class="chapter-meta">History</span>
           </span>
-          <svg class="tile-arrow" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M5 12h14M13 5l7 7-7 7" />
-          </svg>
+          <svg class="tile-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" /></svg>
+        </button>
+
+        <button class="chapter-tile" type="button" data-chapter="dams">
+          <span class="chapter-number" aria-hidden="true">02</span>
+          <span class="chapter-tile-copy">
+            <span class="chapter-name">Dams</span>
+            <span class="chapter-meta">Geography · Water Resources</span>
+          </span>
+          <svg class="tile-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" /></svg>
+        </button>
+
+        <button class="chapter-tile" type="button" data-chapter="minerals">
+          <span class="chapter-number" aria-hidden="true">03</span>
+          <span class="chapter-tile-copy">
+            <span class="chapter-name">Minerals</span>
+            <span class="chapter-meta">Geography · Iron Ore Mines · Identification only</span>
+          </span>
+          <svg class="tile-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" /></svg>
         </button>
       </div>
     </section>
 
-    <!-- Chapter view -->
-    <section class="chapter-view" id="chapterView" aria-label="Nationalism in India map practice" hidden>
+    <!-- One reusable practice view for every chapter -->
+    <section class="chapter-view" id="chapterView" aria-label="Map practice" hidden>
       <header class="chapter-topbar">
         <button class="back-button" id="backButton" type="button" aria-label="Back to chapters">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h11" /></svg>
         </button>
         <div class="chapter-heading">
-          <p class="eyebrow">CLASS 10 · HISTORY</p>
-          <h1>Nationalism in India</h1>
+          <p class="eyebrow" id="chapterEyebrow">CLASS 10 · HISTORY</p>
+          <h1 id="chapterTitle">Nationalism in India</h1>
         </div>
         <span class="progress" id="questionProgress">01 <i>/</i> 08</span>
         <button class="immersive-button" id="immersiveButton" type="button" aria-pressed="false">
@@ -63,7 +83,7 @@
         <section class="map-column" aria-label="Interactive map of India">
           <div class="map-viewport" id="mapViewport">
             <div class="map-world" id="mapWorld">
-              <img class="india-map" src="assets/india-state-boundary.svg" alt="India state boundary map" draggable="false">
+              <img class="india-map" src="assets/maps/india-state-boundary.svg" alt="India state boundary map" draggable="false">
               <div class="map-points" id="mapPoints"></div>
             </div>
             <div class="map-hint" aria-hidden="true">Drag · Scroll or pinch to zoom</div>
@@ -73,9 +93,7 @@
     </section>
   </main>
 
-  <audio id="correctAudio" src="assets/correct.mp3" preload="auto"></audio>
-  <audio id="wrongAudio" src="assets/wrong.mp3" preload="auto"></audio>
-  <script src="locations.js"></script>
-  <script src="app.js"></script>
+  <audio id="correctAudio" src="assets/audio/correct.mp3" preload="none"></audio>
+  <audio id="wrongAudio" src="assets/audio/wrong.mp3" preload="none"></audio>
 </body>
 </html>

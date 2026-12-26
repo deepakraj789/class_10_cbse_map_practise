@@ -16,7 +16,7 @@
  * Move east  -> increase x.  Move west -> decrease x.
  * Move south -> increase y.  Move north -> decrease y.
  */
-window.MAP_PLACES = [
+window.NATIONALISM_PLACES = [
   {
     id: 'calcutta',
     name: 'Calcutta',
